@@ -2035,7 +2035,8 @@ function jbSave(id, q) {
 }
 
 /* ===== unduh PDF (digambar langsung dari data: teks dan garis vektor, tidak buram) ===== */
-var PDFL = [['Kepala Bapenda', /^Kepala Bapenda$/], ['Sekretaris', /^Sekretaris$/], ['Kabid', /^Kepala Bidang/], ['Kasubbag', /^Kasubbag/], ['Semua level', /./]];
+var PDFL = [['Kinerja Utama Bapenda', /^Kepala Bapenda$/], ['Sekretariat', /^Sekretaris$/], ['Bidang', /^Kepala Bidang/], ['Semua', /^(?!Kasubbag)/]];
+function pdfJudul(l) { return l === 'Kepala Bapenda' ? 'Indikator Kinerja Utama Bapenda' : l === 'Sekretaris' ? 'Sekretariat' : String(l).replace(/^Kepala Bidang/, 'Bidang'); }
 function pdfPilih() {
   jbModal('<h2 style="margin:0 0 10px;color:var(--navy)">Unduh PDF capaian kinerja ' + TH + '</h2><div class="chips">' + PDFL.map(function (x, i) { return '<button class="btn" onclick="closeM();pdfBuat(\'cap\',' + i + ')">' + x[0] + '</button>'; }).join('') + '</div>');
 }
@@ -2095,13 +2096,13 @@ function pdfCapaian(J, R, label) {
   pdfFont(doc, 9, false, '#667386'); doc.text(pdfTx(label), 105, y + 11, { align: 'center' }); y += 16;
   if (G.length > 1) {
     doc.autoTable({ startY: y, margin: { left: 10, right: 10 }, styles: { fontSize: 9 }, headStyles: { fillColor: [10, 42, 107] },
-      head: [['Jabatan', 'Jumlah indikator', 'Sudah ada data', 'Rata-rata capaian']],
-      body: G.map(function (g) { return [g[0], g[1].length, g[1].filter(function (r) { return capP(r) !== null; }).length, pdfTx(rata(g[1]))]; }) });
+      head: [['Unit', 'Jumlah indikator', 'Sudah ada data', 'Rata-rata capaian']],
+      body: G.map(function (g) { return [pdfJudul(g[0]), g[1].length, g[1].filter(function (r) { return capP(r) !== null; }).length, pdfTx(rata(g[1]))]; }) });
     y = doc.lastAutoTable.finalY + 6;
   }
   G.forEach(function (g) {
     if (G.length > 1) { doc.addPage(); y = 10; }
-    y = pdfBand(doc, y, 'Tahun ' + TH, g[0], rata(g[1]), 'rata-rata capaian');
+    y = pdfBand(doc, y, 'Tahun ' + TH, pdfJudul(g[0]), rata(g[1]), 'rata-rata capaian');
     g[1].forEach(function (r) {
       var p = capP(r), col = pcol(p), z = realz(r), a = anj(r);
       var nama = pdfWrap(doc, r.indikator, 150, 10, true);
@@ -2131,9 +2132,9 @@ function pdfCapaian(J, R, label) {
       else if (!ada) y = pdfKartu(doc, y, 15, '#cbd5e1', [['Belum ada analisis.', 9, false, '#667386']]);
       y += 3;
     });
-    anaBawahan(g[0]).forEach(function (b) {
+    anaBawahan(g[0]).filter(function (b) { return !/^Kasubbag/.test(b[0]); }).forEach(function (b) {
       if (y > 250) { doc.addPage(); y = 10; }
-      pdfFont(doc, 12, true, '#0a2a6b'); doc.text(pdfTx('Analisa dari ' + b[0]), 10, y + 5); y += 9;
+      pdfFont(doc, 12, true, '#0a2a6b'); doc.text(pdfTx('Analisa dari ' + pdfJudul(b[0])), 10, y + 5); y += 9;
       b[1].forEach(function (r) {
         var a = anj(r), L = [[r.indikator + ' (capaian ' + pc1(capP(r)) + ')', 9.5, true, '#0a2a6b']];
         [1, 2, 3, 4].forEach(function (q) {
@@ -2193,7 +2194,7 @@ function pdfAnggaran(J, y0) {
   return doc;
 }
 function pdfBuat(kind, i) {
-  var P = PDFL[i === undefined ? 4 : i];
+  var P = PDFL[i === undefined ? 3 : i];
   var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && P[1].test(lvn(r)); });
   if (kind === 'cap' && !R.length) { toast('Belum ada data untuk ' + P[0], 1); return; }
   if (kind !== 'cap' && !aRows(ay()).length) { toast('Belum ada data anggaran', 1); return; }
@@ -3526,9 +3527,12 @@ function lheExcel() {
       var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes'; wb.created = new Date();
       var c = { 'Belum dimulai': 0, 'Dalam proses': 0, 'Selesai': 0 }, sum = 0;
       all.forEach(function (r) { var s = r.status || 'Belum dimulai'; c[s] = (c[s] || 0) + 1; sum += Number(r.progres) || 0; });
-      xlsxSheet(wb, 'TL LHE AKIP ' + y, ['No', 'Nomor / Judul LHE', 'Permasalahan', 'Rekomendasi Perbaikan', 'Rencana Aksi Tindak Lanjut', 'Progres (%)', 'Target Penyelesaian', 'Status', 'Penanggung Jawab', 'Link Bukti Dukung', 'Diperbarui'],
-        all.map(function (r, i) { return [i + 1, r.nomor || '', r.temuan || '', r.rekomendasi || '', r.tindak_lanjut || '', Number(r.progres) || 0, blnThn(r.target_selesai), r.status || 'Belum dimulai', r.pj || '', lkx(r.url), r.diperbarui || '']; }), [6, 26, 50, 44, 50, 12, 20, 16, 24, 30, 18], [1, 6]);
-      xlsxSheet(wb, 'Ringkasan', ['Keterangan', 'Jumlah'], [['Total tindak lanjut', all.length], ['Selesai', c['Selesai'] || 0], ['Dalam proses', c['Dalam proses'] || 0], ['Belum dimulai', c['Belum dimulai'] || 0], ['Rata-rata progres (%)', Math.round(sum / all.length * 10) / 10]], [30, 16], [2]);
+      var KOP = ['BADAN PENDAPATAN DAERAH KABUPATEN BREBES', 'Tahun ' + y];
+      var ws = xlTabel(wb, 'TL LHE AKIP ' + y, ['TINDAK LANJUT LHE AKIP INTERNAL'].concat(KOP), ['No', 'Nomor / Judul LHE', 'Permasalahan', 'Rekomendasi Perbaikan', 'Rencana Aksi Tindak Lanjut', 'Progres (%)', 'Target Penyelesaian', 'Status', 'Penanggung Jawab', 'Link Bukti Dukung', 'Diperbarui'],
+        all.map(function (r, i) { return [i + 1, r.nomor || '', r.temuan || '', r.rekomendasi || '', r.tindak_lanjut || '', Number(r.progres) || 0, blnThn(r.target_selesai), r.status || 'Belum dimulai', r.pj || '', lkx(r.url), r.diperbarui || '']; }), [6, 26, 46, 42, 46, 12, 19, 16, 22, 30, 18], [1, 6, 7, 8]);
+      var awal = ws.rowCount - all.length, WS = { 'Selesai': 'D1F2DC', 'Dalam proses': 'FFF1C2', 'Belum dimulai': 'FDDCDC' };
+      all.forEach(function (r, i) { var x = ws.getRow(awal + i + 1).getCell(8); xlIsi(x, WS[r.status || 'Belum dimulai'] || 'EEF1F5'); x.font = { bold: true }; });
+      xlTabel(wb, 'Ringkasan', ['RINGKASAN TINDAK LANJUT LHE AKIP'].concat(KOP), ['Keterangan', 'Jumlah'], [['Total tindak lanjut', all.length], ['Selesai', c['Selesai'] || 0], ['Dalam proses', c['Dalam proses'] || 0], ['Belum dimulai', c['Belum dimulai'] || 0], ['Rata-rata progres (%)', Math.round(sum / all.length * 10) / 10]], [44, 22], [2]);
       xlsxSave(wb, 'TL_LHE_AKIP_Internal_' + y + '.xlsx');
     } catch (e) { toast('Gagal membuat Excel: ' + (e && e.message || e), 1); }
   });
@@ -3543,7 +3547,7 @@ function aksiExcel(all) {
       var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes'; wb.created = new Date();
       us.forEach(function (u) {
         var L = (D.aksi || []).filter(function (r) { return Number(r.tahun) === y && r.unit === u; }), nm = (UNL[['S', 'P', 'L', 'G'][UNITS.indexOf(u)]] || u);
-        xlsxSheet(wb, nm, ['No', 'Kegiatan / Dokumen', 'Keterangan', 'Berkas', 'Diperbarui'], L.map(function (r, i) { return [i + 1, r.judul || '', r.keterangan || '', lkx(r.url), r.diperbarui || '']; }), [6, 50, 60, 34, 18], [1]);
+        xlTabel(wb, nm, ['AKSI AKUNTABILITAS ' + String(nm).toUpperCase(), 'BADAN PENDAPATAN DAERAH KABUPATEN BREBES', 'Tahun ' + y], ['No', 'Kegiatan / Dokumen', 'Keterangan', 'Berkas', 'Diperbarui'], L.length ? L.map(function (r, i) { return [i + 1, r.judul || '', r.keterangan || '', lkx(r.url), r.diperbarui || '']; }) : [{ grup: 'Belum ada kegiatan' }], [6, 52, 62, 44, 18], [1, 5]);
       });
       xlsxSave(wb, 'Aksi_Akuntabilitas_' + (all ? 'Semua_Unit' : String(UNL[['S', 'P', 'L', 'G'][UNITS.indexOf(VIEW.val)]] || 'Unit').replace(/\s+/g, '_')) + '_' + y + '.xlsx');
     } catch (e) { toast('Gagal membuat Excel: ' + (e && e.message || e), 1); }
@@ -3557,18 +3561,54 @@ function dlVal(v) { if (v === '' || v == null) return ''; var n = nv(v); if (n =
 function dlFmt(ws, cols, fmt) {
   ws.eachRow(function (r, n) { if (n === 1) return; cols.forEach(function (c) { var x = r.getCell(c); x.numFmt = fmt || 'General'; x.alignment = { vertical: 'top', horizontal: 'right' }; }); });
 }
+/* lembar Excel berjudul: judul di atas tabel, warna lembut bergradasi, siap cetak */
+function xlIsi(c, warna) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + warna } }; }
+function xlGrad(c, a, b) { c.fill = { type: 'gradient', gradient: 'angle', degree: 90, stops: [{ position: 0, color: { argb: 'FF' + a } }, { position: 1, color: { argb: 'FF' + b } }] }; }
+function xlGaris(c) { var t = { style: 'thin', color: { argb: 'FFB8C4D9' } }; c.border = { top: t, left: t, bottom: t, right: t }; }
+/* rows: array baris; {grup: 'teks'} menjadi pita pemisah */
+function xlTabel(wb, nama, judul, head, rows, widths, tengah) {
+  var n = head.length, ws = wb.addWorksheet(String(nama).slice(0, 31), { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } } });
+  widths.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
+  judul.forEach(function (t, i) {
+    ws.mergeCells(i + 1, 1, i + 1, n); var c = ws.getCell(i + 1, 1); c.value = t;
+    c.font = { bold: i < 2, size: i === 0 ? 15 : 11, color: { argb: 'FF1E3A5F' } }; c.alignment = { horizontal: 'center', vertical: 'middle' };
+    xlGrad(c, 'EAF2FB', 'CFE0F5'); ws.getRow(i + 1).height = i === 0 ? 26 : 18;
+  });
+  ws.addRow([]);
+  var h = ws.addRow(head); h.height = 30;
+  h.eachCell(function (c) { c.font = { bold: true, color: { argb: 'FF1E3A5F' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; xlGrad(c, 'D6E6FA', 'AFCBEF'); xlGaris(c); });
+  ws.views = [{ state: 'frozen', ySplit: h.number }]; ws.pageSetup.printTitlesRow = h.number + ':' + h.number;
+  var z = 0;
+  rows.forEach(function (v) {
+    if (v.grup !== undefined) {
+      var g = ws.addRow([v.grup]); ws.mergeCells(g.number, 1, g.number, n); g.height = 20; z = 0;
+      var x = g.getCell(1); x.font = { bold: true, size: 12, color: { argb: 'FF14532D' } }; x.alignment = { vertical: 'middle', indent: 1 }; xlGrad(x, 'E8F5E9', 'CDE9D2'); xlGaris(x); return;
+    }
+    var r = ws.addRow(v), belang = z++ % 2;
+    for (var i = 1; i <= n; i++) {
+      var c = r.getCell(i); xlGaris(c); xlIsi(c, belang ? 'F5F8FD' : 'FFFFFF');
+      c.alignment = { vertical: 'top', wrapText: true, horizontal: tengah.indexOf(i) >= 0 ? 'center' : 'left' };
+      if (c.value && c.value.hyperlink) c.font = { color: { argb: 'FF1D4ED8' }, underline: true };
+    }
+  });
+  return ws;
+}
 function capSheet(wb, y) {
   function lv(r) { var i = LEVELS.indexOf(lvn(r)); return i < 0 ? 99 : i; }
   var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === y; }).sort(function (a, b) { return lv(a) - lv(b); });
-  var rows = R.map(function (r) {
-    var p = capP(r), z = realz(r);
-    return [lvn(r), r.indikator || '', r.satuan || '', dlVal(r.target), dlVal(r.tw1), dlVal(r.tw2), dlVal(r.tw3), dlVal(r.tw4), dlVal(r.total), z === null ? '' : dlVal(z), p === null ? '' : Math.round(p * 10) / 10, kat(p)[0], r.keterangan || '', r.analisa || ''];
+  var KOP = ['BADAN PENDAPATAN DAERAH KABUPATEN BREBES', 'Tahun ' + y];
+  var rows = [], lalu = null, no = 0, warna = [], sm = {}, lv0 = [];
+  R.forEach(function (r) {
+    var n = lvn(r), p = capP(r), z = realz(r);
+    if (n !== lalu) { rows.push({ grup: pdfJudul(n) }); warna.push(null); lalu = n; no = 0; sm[n] = { n: 0, c: 0, s: 0 }; lv0.push(n); }
+    sm[n].n++; if (p !== null) { sm[n].c++; sm[n].s += p; }
+    rows.push([++no, r.indikator || '', r.satuan || '', dlVal(r.target), dlVal(r.tw1), dlVal(r.tw2), dlVal(r.tw3), dlVal(r.tw4), dlVal(r.total), z === null ? '' : dlVal(z), p === null ? '' : Math.round(p * 10) / 10, kat(p)[0], r.keterangan || '', r.analisa || '']);
+    warna.push(kat(p)[1]);
   });
-  var ws = xlsxSheet(wb, 'Capaian Kinerja ' + y, ['Level', 'Indikator', 'Satuan', 'Target', 'TW I', 'TW II', 'TW III', 'TW IV', 'Total', 'Realisasi Akhir', 'Capaian (%)', 'Kategori', 'Keterangan', 'Analisa'], rows, [24, 56, 14, 11, 10, 10, 10, 10, 10, 13, 12, 15, 30, 50]);
-  dlFmt(ws, [4, 5, 6, 7, 8, 9, 10], 'General'); dlFmt(ws, [11], '0.0');
-  var sm = {}, lv0 = [];
-  R.forEach(function (r) { var n = lvn(r), p = capP(r); if (!sm[n]) { sm[n] = { n: 0, c: 0, s: 0 }; lv0.push(n); } sm[n].n++; if (p !== null) { sm[n].c++; sm[n].s += p; } });
-  xlsxSheet(wb, 'Ringkasan Level ' + y, ['Level', 'Jumlah Indikator', 'Sudah Ada Data', 'Rata-rata Capaian (%)'], lv0.map(function (n) { return [n, sm[n].n, sm[n].c, sm[n].c ? Math.round(sm[n].s / sm[n].c * 10) / 10 : '']; }), [28, 18, 16, 22], [2, 3]);
+  var ws = xlTabel(wb, 'Capaian Kinerja ' + y, ['CAPAIAN KINERJA'].concat(KOP), ['No', 'Indikator', 'Satuan', 'Target', 'TW I', 'TW II', 'TW III', 'TW IV', 'Total', 'Realisasi Akhir', 'Capaian (%)', 'Kategori', 'Keterangan', 'Analisa'], rows, [6, 52, 13, 11, 10, 10, 10, 10, 10, 13, 11, 16, 28, 46], [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  var WK = { sb: 'D1F2DC', ba: 'DCEBFB', cu: 'FFF1C2', ku: 'FDDCDC', nn: 'EEF1F5' }, awal = ws.rowCount - rows.length;
+  warna.forEach(function (k, i) { if (!k) return; var r = ws.getRow(awal + i + 1); [11, 12].forEach(function (c) { var x = r.getCell(c); xlIsi(x, WK[k]); x.font = { bold: true }; }); });
+  xlTabel(wb, 'Ringkasan ' + y, ['RINGKASAN CAPAIAN KINERJA'].concat(KOP), ['Unit', 'Jumlah Indikator', 'Sudah Ada Data', 'Rata-rata Capaian (%)'], lv0.map(function (n) { return [pdfJudul(n), sm[n].n, sm[n].c, sm[n].c ? Math.round(sm[n].s / sm[n].c * 10) / 10 : '']; }), [42, 20, 20, 24], [2, 3, 4]);
   return R.length;
 }
 function anggSheet(wb, y) {
