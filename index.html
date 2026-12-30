@@ -439,7 +439,7 @@ var FORM = {
 function $(i) { return document.getElementById(i); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function su(u) { return /^https?:\/\//i.test(u) ? u : ''; }
-function fmt(n) { return (n === null || n === undefined || n === '') ? '–' : (Math.round(Number(n) * 10) / 10).toLocaleString('id-ID'); }
+function fmt(n) { return (n === null || n === undefined || n === '') ? '–' : (Math.round(Number(n) * 100) / 100).toLocaleString('id-ID', { minimumFractionDigits: Number.isInteger(Math.round(Number(n) * 100) / 100) ? 0 : 2, maximumFractionDigits: 2 }); }
 function dsp(v) { return (v === '' || v == null) ? '–' : (isNaN(Number(v)) ? esc(v) : fmt(v)); }
 function mix(v) { v = String(v).trim(); return v === '' ? '' : /^-?\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : v; }
 function toast(m, err) { var t = $('toast'); t.textContent = m; t.style.background = err ? '#b42318' : '#1b2420'; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 3200); }
@@ -475,7 +475,7 @@ function fx() {
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
   document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
   document.querySelectorAll('.cnt').forEach(function (el) {
-    var v = parseFloat(el.dataset.v), s = el.dataset.s || '', d = v % 1 ? 1 : 0, t0 = null;
+    var v = parseFloat(el.dataset.v), s = el.dataset.s || '', d = v % 1 || s.indexOf('%') >= 0 ? 2 : 0, t0 = null;
     (function st(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 1100); el.textContent = (v * p).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }) + s; if (p < 1) requestAnimationFrame(st); })(performance.now());
   });
 }
@@ -825,7 +825,7 @@ function aReal(r) { var t = 0; for (var i = 1; i <= 4; i++) t += nv(r['tw' + i])
 function aRows(y) { return (D.anggaran || []).filter(function (r) { return Number(r.tahun) === y; }); }
 function aSum(L) { var p = 0, t = 0; L.forEach(function (r) { p += Number(r.pagu) || 0; t += aReal(r); }); return { p: p, t: t, s: p - t, x: p ? t / p * 100 : null }; }
 function acol(x) { return x === null ? '#94a3b8' : x >= 85 ? '#16a34a' : x >= 60 ? '#84cc16' : x >= 35 ? '#f59e0b' : '#ef4444'; }
-function pc1(x) { return x === null ? '–' : (Math.round(x * 10) / 10).toLocaleString('id-ID') + '%'; }
+function pc1(x) { return x === null ? '–' : Number(x).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; }
 function ay() { if (aRows(TH).length || sipd(TH)) return TH; var yy = (D.anggaran || []).concat(D.realsipd || []).map(function (r) { return Number(r.tahun); }).filter(Boolean); return yy.length ? Math.max.apply(null, yy) : TH; }
 function tl(c, t, v, x) { return '<div class="tl rp"><span><i style="background:' + c + '"></i>' + t + '</span><b' + (x ? ' style="color:' + x + '"' : '') + '>' + v + '</b></div>'; }
 function setAng(id, f, val) {
@@ -878,8 +878,8 @@ function rekBlock(y) {
 }
 function rekUnduh(y) {
   raLoadLib(function () {
-    var wb = dlWb(), ws = xlsxSheet(wb, 'Level ' + REKL + ' ' + y, REKHEAD, rekRows(y).map(function (o) { return [o.c, o.u, o.p].concat(o.tw, [o.t, o.p - o.t, o.p ? Math.round(o.t / o.p * 1000) / 10 : '']); }), [20, 60, 18, 16, 16, 16, 16, 18, 18, 12], [3, 4, 5, 6, 7, 8, 9]);
-    dlFmt(ws, [10], '0.0'); rekRows(y).forEach(function (o, i) { var lv = o.c.split('.').length, r = ws.getRow(i + 2); xlWarna(r, 10, WLV[lv - 1][0], WLV[lv - 1][1], lv < 5); r.getCell(2).alignment = { vertical: 'top', wrapText: true, indent: lv - 1 }; }); xlsxSave(wb, 'Realisasi_' + y + '_Level_' + REKL + '.xlsx');
+    var wb = dlWb(), ws = xlsxSheet(wb, 'Level ' + REKL + ' ' + y, REKHEAD, rekRows(y).map(function (o) { return [o.c, o.u, o.p].concat(o.tw, [o.t, o.p - o.t, o.p ? Math.round(o.t / o.p * 10000) / 100 : '']); }), [20, 60, 18, 16, 16, 16, 16, 18, 18, 12], [3, 4, 5, 6, 7, 8, 9]);
+    dlFmt(ws, [10], '0.00'); rekRows(y).forEach(function (o, i) { var lv = o.c.split('.').length, r = ws.getRow(i + 2); xlWarna(r, 10, WLV[lv - 1][0], WLV[lv - 1][1], lv < 5); r.getCell(2).alignment = { vertical: 'top', wrapText: true, indent: lv - 1 }; }); xlsxSave(wb, 'Realisasi_' + y + '_Level_' + REKL + '.xlsx');
   });
 }
 /* laporan "Realisasi Anggaran per SKPD": per sub kegiatan, kumulatif sejak 1 Januari */
@@ -1066,70 +1066,136 @@ function lampUnduh(y, m) {
     function judul(ws, n, teks) { teks.forEach(function (t, i) { ws.mergeCells(i + 1, 1, i + 1, n); var c = ws.getCell(i + 1, 1); c.value = t; c.font = { bold: i < 3, size: i < 3 ? 13 : 11 }; c.alignment = { horizontal: 'center' }; }); ws.addRow([]); }
     function baris(ws, v, bg, fg, tebal, indent, kol) {
       var r = ws.addRow(v); xlWarna(r, v.length, bg, fg, tebal);
-      r.eachCell({ includeEmpty: true }, function (c, i) { c.alignment = { vertical: 'top', wrapText: true, indent: i === kol ? indent : 0 }; if (typeof c.value === 'number' && i > 1) c.numFmt = i === v.length ? '0.0' : '#,##0.00'; });
+      r.eachCell({ includeEmpty: true }, function (c, i) { c.alignment = { vertical: 'top', wrapText: true, indent: i === kol ? indent : 0 }; });
+      return r;
     }
-    function angka(p, t) { return [p, t, p - t, p ? Math.round(t / p * 1000) / 10 : 0]; }
-    function jml(S) { return angka(S.reduce(function (a, x) { return a + x.p; }, 0), S.reduce(function (a, x) { return a + x.t; }, 0)); }
     function urut(a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; }
+    function total(S, f) { return S.reduce(function (a, x) { return a + (x[f] || 0); }, 0); }
+    function rumus(f, hasil) { return { formula: f, result: hasil }; }
+    function jumlahkan(ws, k, kolom, anak) {
+      if (!anak.length) return;
+      kolom.forEach(function (c) {
+        var h = anak.reduce(function (a, n) { var v = ws.getRow(n).getCell(c).value; return a + (Number(v && v.formula ? v.result : v) || 0); }, 0);
+        var L = String.fromCharCode(64 + c);
+        ws.getRow(k).getCell(c).value = rumus('SUM(' + anak.map(function (n) { return L + n; }).join(',') + ')', h);
+      });
+    }
+    /* sisa dan persentase sebagai rumus pada setiap baris angka */
+    function hitung(ws, dari, cA, cR, cS, cP) {
+      var A = String.fromCharCode(64 + cA), R = String.fromCharCode(64 + cR);
+      for (var k = dari; k <= ws.rowCount; k++) {
+        var r = ws.getRow(k), a = r.getCell(cA).value, t = r.getCell(cR).value;
+        a = Number(a && a.formula ? a.result : a); t = Number(t && t.formula ? t.result : t);
+        if (r.getCell(cA).value === null || r.getCell(cA).value === '' || isNaN(a)) continue;
+        r.getCell(cS).value = rumus(A + k + '-' + R + k, a - t);
+        r.getCell(cP).value = rumus('IF(' + A + k + '=0,0,' + R + k + '/' + A + k + '*100)', a ? t / a * 100 : 0);
+        for (var c = cA; c <= cS; c++) r.getCell(c).numFmt = '#,##0.00';
+        r.getCell(cP).numFmt = '0.00';
+      }
+    }
     function lembar(nama, lebar, judulnya) {
       var ws = wb.addWorksheet(nama, { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
       lebar.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
       judul(ws, lebar.length, [judulnya, 'BADAN PENDAPATAN DAERAH', 'KAB. BREBES', 's.d. ' + hari + ' ' + BLN[m - 1] + ' ' + y]);
       return ws;
     }
-    /* 1. rekap akun */
+    /* 1. rekap akun: level 1-4 = jumlah level di bawahnya */
     var wa = lembar('REKAP AKUN', [22, 70, 20, 20, 20, 9], 'REKAP REALISASI PER LEVEL AKUN');
-    baris(wa, ['KODE AKUN', 'NAMA AKUN', 'ANGGARAN', 'REALISASI', 'SISA', '%'], '1F3864', 'FFFFFF', true, 0, 2);
-    akun.forEach(function (r) { var lv = r.k.split('.').length; baris(wa, [r.k, r.u].concat(angka(r.p, r.t)), ['DDEBF7', 'E2EFDA', 'FFF2CC', 'FCE4D6', 'FFFFFF'][lv - 1], '', lv < 5, lv - 1, 2); });
+    var a0 = baris(wa, ['KODE AKUN', 'NAMA AKUN', 'ANGGARAN', 'REALISASI', 'SISA', '%'], '1F3864', 'FFFFFF', true, 0, 2).number + 1, no = {};
+    akun.forEach(function (r) { var lv = r.k.split('.').length; no[r.k] = baris(wa, [r.k, r.u, r.p, r.t, 0, 0], ['DDEBF7', 'E2EFDA', 'FFF2CC', 'FCE4D6', 'FFFFFF'][lv - 1], '', lv < 5, lv - 1, 2).number; });
+    akun.slice().reverse().forEach(function (r) {
+      var lv = r.k.split('.').length;
+      jumlahkan(wa, no[r.k], [3, 4], akun.filter(function (z) { return z.k.indexOf(r.k + '.') === 0 && z.k.split('.').length === lv + 1; }).map(function (z) { return no[z.k]; }));
+    });
+    hitung(wa, a0, 3, 4, 5, 6);
     if (subs.length) {
-      var unit = {}; aRows(y).forEach(function (r) { unit[stripQ(r.kode)] = r.unit; });
+      var unit = {}, tabel = {}; aRows(y).forEach(function (r) { unit[stripQ(r.kode)] = r.unit; tabel[stripQ(r.kode)] = r; });
       var pj = function (k) { return AU.indexOf(unit[k]) >= 0 ? unit[k] : 'Belum dipetakan'; };
       var nama = {}; L.forEach(function (r) { if (HEADRE.test(r.k)) nama[r.k] = r.u; });
       var judulKode = function (k) { return nama[k] || NMKG[k] || PRGN[k] || k; };
       var PRGW = ['9DC3E6', '111111'], KGW = ['FFE699', '111111'], SUBW = ['D9D9D9', '111111'];
       var XLV = ['DDEBF7', 'E2EFDA', 'FFF2CC', 'FCE4D6', 'F2F2F2'];
-      /* baris program dan kegiatan diselipkan sebelum sub kegiatan pertamanya */
-      var susun = function (ws, S, kol, tambah, isiSub) {
-        var sudah = {};
-        S.slice().sort(urut).forEach(function (x) {
-          [x.k.slice(0, 7), x.k.slice(0, 12)].forEach(function (k, i) {
-            if (sudah[k]) return; sudah[k] = 1;
-            var w = i ? KGW : PRGW;
-            baris(ws, [k, (i ? 'Kegiatan: ' : 'Program: ') + judulKode(k)].concat(jml(S.filter(function (z) { return z.k.indexOf(k + '.') === 0; })), tambah ? [''] : []), w[0], w[1], true, i, kol);
-          });
-          isiSub(x);
-        });
+      /* realisasi TW sampai bulan ini: dari dokumen SIPD, selain itu dari tabel capaian anggaran */
+      var semua = D.realsipd, dok = semua.filter(function (r) { return Number(r.tahun) === y && Number(r.bulan) === m; })[0], tw = {};
+      D.realsipd = semua.filter(function (r) { return Number(r.tahun) !== y || Number(r.bulan) <= m; });
+      var F = sipdFill({ tahun: y, bulan: m, mulai: Number(dok && dok.mulai) || 1, subs: subs.map(function (x) { return { k: x.k, a: [x.p, x.t] }; }) });
+      D.realsipd = semua;
+      F.upd.forEach(function (o) { tw[o.id] = o; });
+      var isiTW = function (k) {
+        var r = tabel[k]; if (!r) return ['', '', '', ''];
+        return [1, 2, 3, 4].map(function (q) { if (q > Math.ceil(m / 3)) return ''; var v = tw[r.id] && tw[r.id]['tw' + q] !== undefined ? tw[r.id]['tw' + q] : nv(r['tw' + q]); return v === null ? '' : v; });
       };
-      /* 2. rekap sub kegiatan */
-      var wk = lembar('REKAP SUB KEGIATAN', [22, 74, 20, 20, 20, 9, 24], 'REKAP REALISASI PER SUB KEGIATAN');
-      baris(wk, ['KODE', 'PROGRAM / KEGIATAN / SUB KEGIATAN', 'ANGGARAN', 'REALISASI', 'SISA', '%', 'PENANGGUNG JAWAB'], '1F3864', 'FFFFFF', true, 0, 2);
-      susun(wk, subs, 2, true, function (x) { baris(wk, [x.k, x.u].concat(angka(x.p, x.t), [pj(x.k)]), WRN.rinci, '', false, 2, 2); });
-      baris(wk, ['', 'JUMLAH'].concat(jml(subs), ['']), WRN.skpd, '', true, 0, 2);
-      /* 3. rekap per unit */
+      /* program dan kegiatan diselipkan sebelum sub kegiatan pertamanya, lalu dijumlahkan */
+      var susun = function (ws, S, kosong, kol, isiSub) {
+        var H = {}, anak = {}, prog = [];
+        S.slice().sort(urut).forEach(function (x) {
+          var pk = x.k.slice(0, 7), kk = x.k.slice(0, 12);
+          [pk, kk].forEach(function (k, i) {
+            if (H[k]) return; var w = i ? KGW : PRGW;
+            H[k] = baris(ws, [k, (i ? 'Kegiatan: ' : 'Program: ') + judulKode(k)].concat(kosong), w[0], w[1], true, i, 2).number;
+            if (i) (anak[pk] = anak[pk] || []).push(H[k]); else prog.push(k);
+          });
+          (anak[kk] = anak[kk] || []).push(isiSub(x));
+        });
+        Object.keys(H).filter(function (k) { return k.length === 12; }).concat(prog).forEach(function (k) { jumlahkan(ws, H[k], kol, anak[k] || []); });
+        return prog.map(function (k) { return H[k]; });
+      };
+      /* 2. rekap sub kegiatan + realisasi triwulan */
+      var wk = lembar('REKAP SUB KEGIATAN', [22, 66, 19, 17, 17, 17, 17, 19, 19, 18, 9, 24], 'REKAP REALISASI PER SUB KEGIATAN');
+      var k0 = baris(wk, ['KODE', 'PROGRAM / KEGIATAN / SUB KEGIATAN', 'ANGGARAN', 'TW I', 'TW II', 'TW III', 'TW IV', 'TOTAL TW', 'REALISASI SIPD', 'SISA', '%', 'PENANGGUNG JAWAB'], '1F3864', 'FFFFFF', true, 0, 2).number + 1;
+      var KS = [3, 4, 5, 6, 7, 8, 9];
+      var puncak = susun(wk, subs, ['', '', '', '', '', '', '', '', '', ''], KS, function (x) {
+        var t = isiTW(x.k), r = baris(wk, [x.k, x.u, x.p].concat(t, [0, x.t, 0, 0, pj(x.k)]), WRN.rinci, '', false, 2, 2);
+        r.getCell(8).value = rumus('SUM(D' + r.number + ':G' + r.number + ')', t.reduce(function (a, v) { return a + (Number(v) || 0); }, 0));
+        return r.number;
+      });
+      var jk = baris(wk, ['', 'JUMLAH', '', '', '', '', '', '', '', '', '', ''], WRN.skpd, '', true, 0, 2).number;
+      jumlahkan(wk, jk, KS, puncak);
+      hitung(wk, k0, 3, 9, 10, 11);
+      for (var i = k0; i <= jk; i++) for (var c = 4; c <= 8; c++) wk.getRow(i).getCell(c).numFmt = '#,##0.00';
+      wk.addRow(['', 'TOTAL TW sama dengan REALISASI SIPD bila semua triwulan sudah diunggah atau diisi.']).getCell(2).font = { italic: true, size: 9 };
+      /* 3. rekap per unit, mengambil dari rekap sub kegiatan */
       var grup = AU.concat(['Belum dipetakan']).map(function (u) { return { u: u, s: subs.filter(function (x) { return pj(x.k) === u; }) }; }).filter(function (g) { return g.s.length; });
       var wr = lembar('REKAP PER UNIT', [34, 16, 20, 20, 20, 9], 'REKAP REALISASI PER SEKRETARIAT DAN BIDANG');
-      baris(wr, ['SEKRETARIAT / BIDANG', 'SUB KEGIATAN', 'ANGGARAN', 'REALISASI', 'SISA', '%'], '1F3864', 'FFFFFF', true, 0, 1);
-      grup.forEach(function (g) { baris(wr, [g.u, String(g.s.length)].concat(jml(g.s)), WRN.rinci, '', false, 0, 1); });
-      baris(wr, ['JUMLAH', String(subs.length)].concat(jml(subs)), WRN.skpd, '', true, 0, 1);
-      /* 4. rinci tiap unit: sub kegiatan lalu akun level 1-5 dan rekeningnya */
+      var r0 = baris(wr, ['SEKRETARIAT / BIDANG', 'SUB KEGIATAN', 'ANGGARAN', 'REALISASI', 'SISA', '%'], '1F3864', 'FFFFFF', true, 0, 1).number + 1, unitRows = [];
+      var S2 = "'REKAP SUB KEGIATAN'!", rentang = function (h) { return S2 + h + k0 + ':' + h + (jk - 1); };
+      grup.forEach(function (g) {
+        var r = baris(wr, [g.u, 0, 0, 0, 0, 0], WRN.rinci, '', false, 0, 1), k = r.number; unitRows.push(k);
+        r.getCell(2).value = rumus('COUNTIF(' + rentang('L') + ',A' + k + ')', g.s.length);
+        r.getCell(3).value = rumus('SUMIF(' + rentang('L') + ',A' + k + ',' + rentang('C') + ')', total(g.s, 'p'));
+        r.getCell(4).value = rumus('SUMIF(' + rentang('L') + ',A' + k + ',' + rentang('I') + ')', total(g.s, 't'));
+      });
+      var jr = baris(wr, ['JUMLAH', 0, 0, 0, 0, 0], WRN.skpd, '', true, 0, 1).number;
+      jumlahkan(wr, jr, [2, 3, 4], unitRows);
+      hitung(wr, r0, 3, 4, 5, 6);
+      /* 4. rinci tiap unit: rekening -> level 5 -> ... -> level 1 -> sub kegiatan -> kegiatan -> program */
       grup.forEach(function (g) {
         var ws = lembar('REKAP ' + g.u.toUpperCase(), [24, 80, 20, 20, 20, 9], 'REKAP RINCI REALISASI ' + g.u.toUpperCase());
-        baris(ws, ['KODE', 'PROGRAM / KEGIATAN / SUB KEGIATAN / REKENING', 'ANGGARAN', 'REALISASI', 'SISA', '%'], '1F3864', 'FFFFFF', true, 0, 2);
-        baris(ws, ['BELANJA', g.u.toUpperCase()].concat(jml(g.s)), WRN.skpd, '', true, 0, 2);
+        var u0 = baris(ws, ['KODE', 'PROGRAM / KEGIATAN / SUB KEGIATAN / REKENING', 'ANGGARAN', 'REALISASI', 'SISA', '%'], '1F3864', 'FFFFFF', true, 0, 2).number + 1;
+        var kepala = baris(ws, ['BELANJA', g.u.toUpperCase(), total(g.s, 'p'), total(g.s, 't'), 0, 0], WRN.skpd, '', true, 0, 2).number;
         if (!rinci.length) baris(ws, ['PERHATIAN', 'Rincian rekening belum tersimpan. Unggah ulang PDF Realisasi Anggaran per SKPD bulan ' + BLN[m - 1] + ', lalu unduh lagi.', '', '', '', ''], 'F8CBAD', '', true, 0, 2);
-        susun(ws, g.s, 2, false, function (x) {
-          baris(ws, [x.k, 'Sub Kegiatan: ' + x.u].concat(angka(x.p, x.t)), SUBW[0], SUBW[1], true, 2, 2);
-          var R = rinci.filter(function (r) { return r.k.indexOf(x.k + '|') === 0; }).map(function (r) { return { k: r.k.split('|')[1], u: r.u, p: r.p, t: r.t }; }).sort(urut), sudah = {};
+        var prog = susun(ws, g.s, ['', '', '', ''], [3, 4], function (x) {
+          var rs = baris(ws, [x.k, 'Sub Kegiatan: ' + x.u, x.p, x.t, 0, 0], SUBW[0], SUBW[1], true, 2, 2).number;
+          var R = rinci.filter(function (r) { return r.k.indexOf(x.k + '|') === 0; }).map(function (r) { return { k: r.k.split('|')[1], u: r.u, p: r.p, t: r.t }; }).sort(urut), ada = {}, anak = {}, induk = [];
           R.forEach(function (r) {
-            var bagian = r.k.split('.');
+            var bagian = r.k.split('.'), atas = '';
             for (var n = 1; n <= 5; n++) {
-              var c = bagian.slice(0, n).join('.'); if (sudah[c]) continue; sudah[c] = 1;
-              var a = akun.filter(function (z) { return z.k === c; })[0];
-              baris(ws, [c, REKNM[c] || (a ? a.u : '')].concat(jml(R.filter(function (z) { return z.k.indexOf(c + '.') === 0; }))), XLV[n - 1], '', n < 5, n + 1, 2);
+              var c = bagian.slice(0, n).join('.');
+              if (!ada[c]) {
+                var a = akun.filter(function (z) { return z.k === c; })[0];
+                ada[c] = baris(ws, [c, REKNM[c] || (a ? a.u : ''), 0, 0, 0, 0], XLV[n - 1], '', n < 5, n + 1, 2).number;
+                induk.push(c); (anak[atas] = anak[atas] || []).push(ada[c]);
+              }
+              atas = c;
             }
-            baris(ws, [r.k, r.u].concat(angka(r.p, r.t)), WRN.rinci, '', false, 7, 2);
+            (anak[atas] = anak[atas] || []).push(baris(ws, [r.k, r.u, r.p, r.t, 0, 0], WRN.rinci, '', false, 7, 2).number);
           });
+          induk.slice().reverse().forEach(function (c) { jumlahkan(ws, ada[c], [3, 4], anak[c]); });
+          jumlahkan(ws, rs, [3, 4], anak[''] || []);
+          return rs;
         });
+        jumlahkan(ws, kepala, [3, 4], prog);
+        hitung(ws, u0, 3, 4, 5, 6);
       });
     }
     xlsxSave(wb, 'Lampiran_Realisasi_' + BLN[m - 1] + '_' + y + '.xlsx');
@@ -1138,8 +1204,8 @@ function lampUnduh(y, m) {
 function rekSheets(wb, y) {
   rekData(y).forEach(function (a, i) {
     if (!a.length) return;
-    var ws = xlsxSheet(wb, 'Kode ' + REKLV[i], ['Kode Rekening', 'Uraian', 'Pagu (Rp)', 'Realisasi (Rp)', 'Belum Terserap (Rp)', 'Serapan (%)'], a.map(function (o) { return [o.c, o.u || '', o.p, o.t === null ? '' : o.t, o.p - (o.t || 0), o.t === null || !o.p ? '' : Math.round(o.t / o.p * 1000) / 10]; }), [20, 60, 18, 18, 20, 12], [3, 4, 5]);
-    dlFmt(ws, [6], '0.0');
+    var ws = xlsxSheet(wb, 'Kode ' + REKLV[i], ['Kode Rekening', 'Uraian', 'Pagu (Rp)', 'Realisasi (Rp)', 'Belum Terserap (Rp)', 'Serapan (%)'], a.map(function (o) { return [o.c, o.u || '', o.p, o.t === null ? '' : o.t, o.p - (o.t || 0), o.t === null || !o.p ? '' : Math.round(o.t / o.p * 10000) / 100]; }), [20, 60, 18, 18, 20, 12], [3, 4, 5]);
+    dlFmt(ws, [6], '0.00');
   });
 }
 
@@ -2853,7 +2919,7 @@ function raWrite(M) {
           [0, 1, 2, 3].forEach(function (q) { mrg(cur, 4 + q, e, 4 + q, ind.rq[q] !== '' ? ind.rq[q] : '', { h: 'center', v: 'top' }); });
           var tf = totF('last', 0, 0, L(4) + cur + ':' + L(7) + cur, ind.rq);
           mrg(cur, 8, e, 8, tf, { h: 'center', v: 'top', b: true });
-          mrg(cur, 9, e, 9, ratF(L(8) + cur, L(3) + cur, ind.tot, ind.tgt), { h: 'center', v: 'top', nf: '0.0%' });
+          mrg(cur, 9, e, 9, ratF(L(8) + cur, L(3) + cur, ind.tot, ind.tgt), { h: 'center', v: 'top', nf: '0.00%' });
           if (typeof ind.tot === 'string' && ind.tot !== '') ws.getCell(cur, 8).value = ind.tot;
         }
         cur = e + 1;
@@ -2882,7 +2948,7 @@ function raWrite(M) {
           r.ag.forEach(function (x, q) { put(rr, 11 + q, x === null ? '' : x, { h: 'center', nf: '#,##0_);(#,##0)' }); });
           var rg = L(11) + rr + ':' + L(14) + rr, sumv = r.ag.reduce(function (s, x) { return s + (x || 0); }, 0), any = r.ag.some(function (x) { return x !== null; });
           put(rr, 15, { formula: 'IF(COUNT(' + rg + ')=0,"",SUM(' + rg + '))', result: any ? raR(sumv) : '' }, { h: 'center', b: true, nf: '#,##0_);(#,##0)' });
-          put(rr, 16, ratF(L(15) + rr, L(10) + rr, any ? sumv : '', r.pagu), { h: 'center', nf: '0.0%' });
+          put(rr, 16, ratF(L(15) + rr, L(10) + rr, any ? sumv : '', r.pagu), { h: 'center', nf: '0.00%' });
         }
       } else { for (var cc = AG; cc <= (mon ? 16 : AG); cc++) sty(rr, cc, { h: 'center' }); }
       /* indikator */
@@ -2899,7 +2965,7 @@ function raWrite(M) {
           if (typeof ind.tot === 'string' && ind.tot !== '') ws.getCell(rr, C.rl + 4).value = ind.tot;
           var tcell = L(C.tg + 4) + rr, rcell = L(C.rl + 4) + rr;
           var tv = md === 'sum' ? raTot(ind) : ind.tgt;
-          ws.getCell(rr, C.cp).value = ratF(rcell, tcell, ind.tot, tv); ws.getCell(rr, C.cp).numFmt = '0.0%';
+          ws.getCell(rr, C.cp).value = ratF(rcell, tcell, ind.tot, tv); ws.getCell(rr, C.cp).numFmt = '0.00%';
           ws.getCell(rr, C.rl + 4).font = { name: 'Tahoma', size: 8, bold: true };
         }
         if (ind.ket) { var kt = ws.getCell(rr, C.ket); kt.value = ind.ket; kt.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }; }
@@ -3532,7 +3598,7 @@ function lheExcel() {
         all.map(function (r, i) { return [i + 1, r.nomor || '', r.temuan || '', r.rekomendasi || '', r.tindak_lanjut || '', Number(r.progres) || 0, blnThn(r.target_selesai), r.status || 'Belum dimulai', r.pj || '', lkx(r.url), r.diperbarui || '']; }), [6, 26, 46, 42, 46, 12, 19, 16, 22, 30, 18], [1, 6, 7, 8]);
       var awal = ws.rowCount - all.length, WS = { 'Selesai': 'D1F2DC', 'Dalam proses': 'FFF1C2', 'Belum dimulai': 'FDDCDC' };
       all.forEach(function (r, i) { var x = ws.getRow(awal + i + 1).getCell(8); xlIsi(x, WS[r.status || 'Belum dimulai'] || 'EEF1F5'); x.font = { bold: true }; });
-      xlTabel(wb, 'Ringkasan', ['RINGKASAN TINDAK LANJUT LHE AKIP'].concat(KOP), ['Keterangan', 'Jumlah'], [['Total tindak lanjut', all.length], ['Selesai', c['Selesai'] || 0], ['Dalam proses', c['Dalam proses'] || 0], ['Belum dimulai', c['Belum dimulai'] || 0], ['Rata-rata progres (%)', Math.round(sum / all.length * 10) / 10]], [44, 22], [2]);
+      xlTabel(wb, 'Ringkasan', ['RINGKASAN TINDAK LANJUT LHE AKIP'].concat(KOP), ['Keterangan', 'Jumlah'], [['Total tindak lanjut', all.length], ['Selesai', c['Selesai'] || 0], ['Dalam proses', c['Dalam proses'] || 0], ['Belum dimulai', c['Belum dimulai'] || 0], ['Rata-rata progres (%)', Math.round(sum / all.length * 100) / 100]], [44, 22], [2]);
       xlsxSave(wb, 'TL_LHE_AKIP_Internal_' + y + '.xlsx');
     } catch (e) { toast('Gagal membuat Excel: ' + (e && e.message || e), 1); }
   });
@@ -3597,18 +3663,41 @@ function capSheet(wb, y) {
   function lv(r) { var i = LEVELS.indexOf(lvn(r)); return i < 0 ? 99 : i; }
   var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === y; }).sort(function (a, b) { return lv(a) - lv(b); });
   var KOP = ['BADAN PENDAPATAN DAERAH KABUPATEN BREBES', 'Tahun ' + y];
-  var rows = [], lalu = null, no = 0, warna = [], sm = {}, lv0 = [];
+  var rows = [], lalu = null, no = 0, warna = [], sm = {}, lv0 = [], asal = [];
   R.forEach(function (r) {
     var n = lvn(r), p = capP(r), z = realz(r);
-    if (n !== lalu) { rows.push({ grup: pdfJudul(n) }); warna.push(null); lalu = n; no = 0; sm[n] = { n: 0, c: 0, s: 0 }; lv0.push(n); }
+    if (n !== lalu) { rows.push({ grup: pdfJudul(n) }); warna.push(null); asal.push(null); lalu = n; no = 0; sm[n] = { n: 0, c: 0, s: 0 }; lv0.push(n); }
     sm[n].n++; if (p !== null) { sm[n].c++; sm[n].s += p; }
-    rows.push([++no, r.indikator || '', r.satuan || '', dlVal(r.target), dlVal(r.tw1), dlVal(r.tw2), dlVal(r.tw3), dlVal(r.tw4), dlVal(r.total), z === null ? '' : dlVal(z), p === null ? '' : Math.round(p * 10) / 10, kat(p)[0], r.keterangan || '', r.analisa || '']);
-    warna.push(kat(p)[1]);
+    rows.push([++no, r.indikator || '', r.satuan || '', dlVal(r.target), dlVal(r.tw1), dlVal(r.tw2), dlVal(r.tw3), dlVal(r.tw4), dlVal(r.total), z === null ? '' : dlVal(z), p === null ? '' : Math.round(p * 100) / 100, kat(p)[0], r.keterangan || '', r.analisa || '']);
+    warna.push(kat(p)[1]); asal.push(r);
   });
   var ws = xlTabel(wb, 'Capaian Kinerja ' + y, ['CAPAIAN KINERJA'].concat(KOP), ['No', 'Indikator', 'Satuan', 'Target', 'TW I', 'TW II', 'TW III', 'TW IV', 'Total', 'Realisasi Akhir', 'Capaian (%)', 'Kategori', 'Keterangan', 'Analisa'], rows, [6, 52, 13, 11, 10, 10, 10, 10, 10, 13, 11, 16, 28, 46], [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   var WK = { sb: 'D1F2DC', ba: 'DCEBFB', cu: 'FFF1C2', ku: 'FDDCDC', nn: 'EEF1F5' }, awal = ws.rowCount - rows.length;
   warna.forEach(function (k, i) { if (!k) return; var r = ws.getRow(awal + i + 1); [11, 12].forEach(function (c) { var x = r.getCell(c); xlIsi(x, WK[k]); x.font = { bold: true }; }); });
-  xlTabel(wb, 'Ringkasan ' + y, ['RINGKASAN CAPAIAN KINERJA'].concat(KOP), ['Unit', 'Jumlah Indikator', 'Sudah Ada Data', 'Rata-rata Capaian (%)'], lv0.map(function (n) { return [pdfJudul(n), sm[n].n, sm[n].c, sm[n].c ? Math.round(sm[n].s / sm[n].c * 10) / 10 : '']; }), [42, 20, 20, 24], [2, 3, 4]);
+  /* rumus: Total sub kegiatan = jumlah TW (satuan per bulan: TW terakhir); tujuan s.d. program kumulatif, diisi apa adanya */
+  var baris = {};
+  asal.forEach(function (r, i) {
+    if (!r) return;
+    var x = ws.getRow(awal + i + 1), k = x.number, n = lvn(r), p = capP(r), z = realz(r), TW = 'E' + k + ':H' + k;
+    var akhir = 'IF(H' + k + '<>"",H' + k + ',IF(G' + k + '<>"",G' + k + ',IF(F' + k + '<>"",F' + k + ',IF(E' + k + '<>"",E' + k + ',""))))';
+    (baris[n] = baris[n] || []).push(k);
+    var adaTW = [r.tw1, r.tw2, r.tw3, r.tw4].some(function (v) { return v !== '' && v != null; });
+    if (r._auto && adaTW) x.getCell(9).value = { formula: /\/\s*bulan/i.test(r.satuan) ? akhir : 'SUM(' + TW + ')', result: dlVal(r.total) };
+    x.getCell(10).value = { formula: 'IF(I' + k + '<>"",I' + k + ',' + akhir + ')', result: z === null ? '' : dlVal(z) };
+    x.getCell(11).value = { formula: 'IFERROR(IF(J' + k + '="","",J' + k + '/D' + k + '*100),"")', result: p === null ? '' : p };
+    x.getCell(12).value = { formula: 'IF(K' + k + '="","Belum ada data",IF(K' + k + '>=90,"Sangat baik",IF(K' + k + '>=75,"Baik",IF(K' + k + '>=60,"Cukup","Kurang"))))', result: kat(p)[0] };
+    for (var c = 4; c <= 10; c++) { var v = x.getCell(c).value, a = v && v.formula ? v.result : v; if (typeof a === 'number') x.getCell(c).numFmt = Number.isInteger(a) ? '#,##0' : '#,##0.00'; }
+    x.getCell(11).numFmt = '0.00';
+  });
+  var wr = xlTabel(wb, 'Ringkasan ' + y, ['RINGKASAN CAPAIAN KINERJA'].concat(KOP), ['Unit', 'Jumlah Indikator', 'Sudah Ada Data', 'Rata-rata Capaian (%)'], lv0.map(function (n) { return [pdfJudul(n), sm[n].n, sm[n].c, sm[n].c ? Math.round(sm[n].s / sm[n].c * 100) / 100 : '']; }), [42, 20, 20, 24], [2, 3, 4]);
+  var nm = "'Capaian Kinerja " + y + "'!", a0 = wr.rowCount - lv0.length;
+  lv0.forEach(function (n, i) {
+    var x = wr.getRow(a0 + i + 1), L = baris[n], sel = function (col) { return L.map(function (k) { return nm + col + k; }).join(','); };
+    x.getCell(2).value = { formula: 'COUNTA(' + sel('B') + ')', result: sm[n].n };
+    x.getCell(3).value = { formula: 'COUNT(' + sel('K') + ')', result: sm[n].c };
+    x.getCell(4).value = { formula: 'IFERROR(AVERAGE(' + sel('K') + '),"")', result: sm[n].c ? sm[n].s / sm[n].c : '' };
+    x.getCell(4).numFmt = '0.00';
+  });
   return R.length;
 }
 function anggSheet(wb, y) {
@@ -3616,20 +3705,20 @@ function anggSheet(wb, y) {
   if (!R.length) { rekSheets(wb, y); return 0; }
   var rows = R.map(function (r) {
     var p = Number(r.pagu) || 0, t = aReal(r);
-    return [r.unit || '', stripQ(r.kode), r.subkegiatan || '', p, nv(r.tw1) === null ? '' : nv(r.tw1), nv(r.tw2) === null ? '' : nv(r.tw2), nv(r.tw3) === null ? '' : nv(r.tw3), nv(r.tw4) === null ? '' : nv(r.tw4), t, p - t, p ? Math.round(t / p * 1000) / 10 : '', r.keterangan || '', r.analisa || ''];
+    return [r.unit || '', stripQ(r.kode), r.subkegiatan || '', p, nv(r.tw1) === null ? '' : nv(r.tw1), nv(r.tw2) === null ? '' : nv(r.tw2), nv(r.tw3) === null ? '' : nv(r.tw3), nv(r.tw4) === null ? '' : nv(r.tw4), t, p - t, p ? Math.round(t / p * 10000) / 100 : '', r.keterangan || '', r.analisa || ''];
   });
   var ws = xlsxSheet(wb, 'Capaian Anggaran ' + y, ['Unit', 'Kode', 'Sub Kegiatan', 'Pagu DPA (Rp)', 'TW I', 'TW II', 'TW III', 'TW IV', 'Realisasi (Rp)', 'Belum Terserap (Rp)', 'Serapan (%)', 'Keterangan', 'Analisa'], rows, [22, 20, 56, 18, 18, 18, 18, 18, 18, 18, 12, 28, 50], [4, 5, 6, 7, 8, 9, 10]);
-  dlFmt(ws, [11], '0.0');
-  var n = R.length, T = aSum(R), tr = ws.addRow(['TOTAL', '', '', { formula: 'SUM(D2:D' + (n + 1) + ')', result: T.p }, '', '', '', '', { formula: 'SUM(I2:I' + (n + 1) + ')', result: T.t }, { formula: 'SUM(J2:J' + (n + 1) + ')', result: T.s }, { formula: 'IF(D' + (n + 2) + '=0,"",ROUND(I' + (n + 2) + '/D' + (n + 2) + '*100,1))', result: T.x === null ? '' : Math.round(T.x * 10) / 10 }, '', '']);
-  tr.eachCell({ includeEmpty: true }, function (c, ci) { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; if (ci >= 4 && ci <= 10) c.numFmt = '#,##0'; if (ci === 11) c.numFmt = '0.0'; var t = { style: 'thin', color: { argb: 'FF94A3B8' } }; c.border = { top: t, bottom: t, left: t, right: t }; });
+  dlFmt(ws, [11], '0.00');
+  var n = R.length, T = aSum(R), tr = ws.addRow(['TOTAL', '', '', { formula: 'SUM(D2:D' + (n + 1) + ')', result: T.p }, '', '', '', '', { formula: 'SUM(I2:I' + (n + 1) + ')', result: T.t }, { formula: 'SUM(J2:J' + (n + 1) + ')', result: T.s }, { formula: 'IF(D' + (n + 2) + '=0,"",ROUND(I' + (n + 2) + '/D' + (n + 2) + '*100,1))', result: T.x === null ? '' : Math.round(T.x * 100) / 100 }, '', '']);
+  tr.eachCell({ includeEmpty: true }, function (c, ci) { c.font = { bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; if (ci >= 4 && ci <= 10) c.numFmt = '#,##0'; if (ci === 11) c.numFmt = '0.00'; var t = { style: 'thin', color: { argb: 'FF94A3B8' } }; c.border = { top: t, bottom: t, left: t, right: t }; });
   rekSheets(wb, y);
-  function sum(L) { var s = aSum(L); return [s.p, s.t, s.s, s.x === null ? '' : Math.round(s.x * 10) / 10]; }
+  function sum(L) { var s = aSum(L); return [s.p, s.t, s.s, s.x === null ? '' : Math.round(s.x * 100) / 100]; }
   var us = AU.filter(function (u) { return R.some(function (r) { return r.unit === u; }); });
   var w2 = xlsxSheet(wb, 'Ringkasan Serapan ' + y, ['Kelompok', 'Pagu DPA (Rp)', 'Realisasi (Rp)', 'Belum Terserap (Rp)', 'Serapan (%)'],
     [['TOTAL'].concat(sum(R))].concat(us.map(function (u) { return ['Unit: ' + u].concat(sum(R.filter(function (r) { return r.unit === u; }))); }))
       .concat(SAS.map(function (s, i) { return ['Sasaran: ' + s].concat(sum(R.filter(function (r) { return sasOf(r) === i; }))); }))
       .concat(Object.keys(PRGN).map(function (c) { return ['Program: ' + PRGN[c]].concat(sum(R.filter(function (r) { return prgOf(r) === c; }))); })), [64, 20, 20, 22, 14], [2, 3, 4]);
-  dlFmt(w2, [5], '0.0');
+  dlFmt(w2, [5], '0.00');
   return n;
 }
 function capExcel(y) {
@@ -3643,6 +3732,7 @@ function anggExcel(y) {
   raLoadLib(function () { try { var wb = dlWb(); anggSheet(wb, y); xlsxSave(wb, 'Capaian_Anggaran_' + y + '.xlsx'); } catch (e) { toast('Gagal membuat Excel: ' + (e && e.message || e), 1); } });
 }
 function lapExcel() {
+  if (LT === 'ang') { var S = sipd(ay()); if (S) { lampUnduh(ay(), S.last); return; } }
   var yc = TH, ya = ay(), hc = (D.capaian || []).some(function (r) { return Number(r.tahun) === yc; }), ha = aRows(ya).length || !!sipd(ya);
   if (!hc && !ha) { toast('Belum ada data capaian kinerja maupun anggaran', 1); return; }
   toast('Menyusun file Excel…');
