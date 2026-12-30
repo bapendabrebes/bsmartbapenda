@@ -1071,11 +1071,13 @@ function lampUnduh(y, m) {
     }
     function urut(a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; }
     function total(S, f) { return S.reduce(function (a, x) { return a + (x[f] || 0); }, 0); }
-    function rumus(f, hasil) { return { formula: f, result: hasil }; }
+    function rumus(f, hasil) { return { formula: f, result: hasil || 0 }; }
+    /* angka dari sel; pustaka Excel tidak mengembalikan hasil rumus yang bernilai 0 */
+    function isiAngka(v) { return Number(v && v.formula ? v.result : v) || 0; }
     function jumlahkan(ws, k, kolom, anak) {
       if (!anak.length) return;
       kolom.forEach(function (c) {
-        var h = anak.reduce(function (a, n) { var v = ws.getRow(n).getCell(c).value; return a + (Number(v && v.formula ? v.result : v) || 0); }, 0);
+        var h = anak.reduce(function (a, n) { return a + isiAngka(ws.getRow(n).getCell(c).value); }, 0);
         var L = String.fromCharCode(64 + c);
         ws.getRow(k).getCell(c).value = rumus('SUM(' + anak.map(function (n) { return L + n; }).join(',') + ')', h);
       });
@@ -1084,9 +1086,9 @@ function lampUnduh(y, m) {
     function hitung(ws, dari, cA, cR, cS, cP) {
       var A = String.fromCharCode(64 + cA), R = String.fromCharCode(64 + cR);
       for (var k = dari; k <= ws.rowCount; k++) {
-        var r = ws.getRow(k), a = r.getCell(cA).value, t = r.getCell(cR).value;
-        a = Number(a && a.formula ? a.result : a); t = Number(t && t.formula ? t.result : t);
-        if (r.getCell(cA).value === null || r.getCell(cA).value === '' || isNaN(a)) continue;
+        var r = ws.getRow(k), v = r.getCell(cA).value;
+        if (v === null || v === '' || (typeof v !== 'number' && !(v && v.formula))) continue;
+        var a = isiAngka(v), t = isiAngka(r.getCell(cR).value);
         r.getCell(cS).value = rumus(A + k + '-' + R + k, a - t);
         r.getCell(cP).value = rumus('IF(' + A + k + '=0,0,' + R + k + '/' + A + k + '*100)', a ? t / a * 100 : 0);
         for (var c = cA; c <= cS; c++) r.getCell(c).numFmt = '#,##0.00';
