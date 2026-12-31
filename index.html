@@ -1307,7 +1307,7 @@ function pkDoc(r, w) {
   var f = pkFmt(r.level), y = r.tahun, jn = String(r.jenis || 'Perjanjian Kinerja').toUpperCase(), ind = pj(r.indikator), ang = angN(pj(r.anggaran));
   var tg = fmtTgl(r.tanggal), tmp = r.tempat || 'Brebes', tgl = tg ? esc(tmp) + ', ' + esc(tg) : esc(tmp) + ',&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Januari ' + esc(y);
   var logo = w ? 'file:///C:/pk/logo.png' : 'data:image/png;base64,' + LOGO_B64;
-  var kop = '<table width="100%" cellspacing="0" cellpadding="0" style="width:100%"><tr><td width="95" valign="top"><img src="' + logo + '" width="84" height="79" alt=""></td><td align="center" style="font-family:Arial,Helvetica,sans-serif;line-height:1.2"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:10pt">Jalan Veteran Nomor 11 Telepon (0283) 672545&nbsp; Brebes 52211</span><br><span style="font-size:10pt">Pos-el: bapenda.brebeskab@gmail.go.id</span></td><td width="95"></td></tr></table><div style="border-top:3pt solid #000;margin:4px 0 0"></div>';
+  var kop = '<table width="100%" cellspacing="0" cellpadding="0" style="width:100%"><tr><td width="95" valign="top"><img src="' + logo + '" width="84" height="79" alt=""></td><td align="center" style="font-family:Arial,Helvetica,sans-serif;line-height:1.2"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:10pt">Jalan Veteran Nomor 11 Telepon (0283) 672545&nbsp; Brebes 52211</span><br><span style="font-size:10pt">Pos-el: bapenda.brebeskab@gmail.com</span></td><td width="95"></td></tr></table><div style="border-top:3pt solid #000;margin:4px 0 0"></div>';
   function ident(n, jb) { return '<table class="pl" cellspacing="0" cellpadding="0" style="' + FT + 'line-height:1.5"><tr><td width="80">&nbsp;&nbsp;Nama</td><td>: ' + esc(n) + '</td></tr><tr><td>&nbsp;&nbsp;Jabatan</td><td>: ' + esc(jb) + '</td></tr></table>'; }
   function pg(t, ind2) { return '<p style="' + FT + 'text-align:justify;line-height:1.5;margin:0 0 8px;' + (ind2 ? 'text-indent:1.9cm' : '') + '">' + t + '</p>'; }
   function side(lbl, jb, n, pk, nip) { return '<td align="center" valign="top" width="50%">' + lbl + '<br>' + esc(jb) + '<br><br><br><br><br><b>' + esc(n) + '</b>' + (pk && pk !== '-' ? '<br>' + esc(pk) : '') + (nip ? '<br>NIP. ' + esc(nip) : '') + '</td>'; }
@@ -1369,7 +1369,7 @@ function pkDocx(r) {
   var kop = TB([1500, W - 3000, 1500], [R([
     C([new d.Paragraph({ children: [new d.ImageRun({ data: logo, type: 'png', transformation: { width: 80, height: 75 } })] })], 1500, { nb: 1 }),
     C([P('PEMERINTAH KABUPATEN BREBES', { font: 'Arial', size: 28, al: AL.CENTER }), P('BADAN PENDAPATAN DAERAH', { font: 'Arial', size: 36, b: 1, al: AL.CENTER }),
-      P('Jalan Veteran Nomor 11 Telepon (0283) 672545\u00a0 Brebes 52211', { font: 'Arial', size: 20, al: AL.CENTER }), P('Pos-el: bapenda.brebeskab@gmail.go.id', { font: 'Arial', size: 20, al: AL.CENTER })], W - 3000, { nb: 1 }),
+      P('Jalan Veteran Nomor 11 Telepon (0283) 672545\u00a0 Brebes 52211', { font: 'Arial', size: 20, al: AL.CENTER }), P('Pos-el: bapenda.brebeskab@gmail.com', { font: 'Arial', size: 20, al: AL.CENTER })], W - 3000, { nb: 1 }),
     C([P('')], 1500, { nb: 1 })
   ])], false);
   var garis = P('', { border: { bottom: { style: d.BorderStyle.SINGLE, size: 24, color: '000000', space: 1 } }, af: 0 });
@@ -1766,7 +1766,7 @@ function xlsxSheet(wb, name, head, rows, widths, numCols) {
 function vDpa() {
   var y = TH, vs = dpaVers(y), d = dpaSrc(y, DSEL.y === y ? DSEL.v : '');
   var h = '<div class="card"><div class="bar2"><div><h2>Database DPA ' + y + '</h2><div class="mu">Data DPA per tahun dan versi (murni, pergeseran, perubahan). Versi terbaru dipakai otomatis oleh Cascading, Perjanjian Kinerja, Rencana Aksi, dan Capaian Anggaran.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-    (d && CE() ? '<button class="btn g" onclick="dpaExcel()">⬇ Unduh Excel</button>' : '') + (ADMIN ? '<button class="btn" onclick="dpaNew()">+ Versi baru</button>' + (d && d.db ? '<button class="btn g" onclick="openForm(\'dpa\')">+ Tambah sub kegiatan</button><button class="btn g" onclick="dpaDelVer()">Hapus versi ini</button>' : '') : '') + '</div></div>';
+    (d && ME ? '<button class="btn g" onclick="dpaExcel()">⬇ Unduh Excel</button>' : '') + (ADMIN ? '<button class="btn" onclick="dpaNew()">+ Versi baru</button>' + (d && d.db ? '<button class="btn g" onclick="openForm(\'dpa\')">+ Tambah sub kegiatan</button><button class="btn g" onclick="dpaDelVer()">Hapus versi ini</button>' : '') : '') + '</div></div>';
   if (!d) return h + '<p class="mu">Belum ada data DPA untuk tahun ' + y + '.' + (ADMIN ? ' Klik "+ Versi baru", lalu impor dari file Excel.' : '') + '</p></div>';
   var idx = vs.map(function (x) { return x.v; }).indexOf(d.v), prev = idx > 0 ? dpaRows(y, vs[idx - 1].v) : null, pm = {}, sum = function (L) { return L.reduce(function (a, r) { return a + r.a; }, 0); };
   if (prev) prev.forEach(function (r) { pm[r.k] = r; });
@@ -2587,7 +2587,7 @@ function rktDoc() {
   var y = rktY(), f = rktData(y), k = rktKaban(), F = 'font-family:Tahoma,Verdana,sans-serif;font-size:11pt;color:#000;';
   var B = 'border:1px solid #000;padding:4px 6px;vertical-align:top;';
   function td(t, a, c) { return '<td style="' + B + (c || '') + '"' + (a || '') + '>' + t + '</td>'; }
-  var h = '<table width="100%" style="width:100%;border-collapse:collapse;border-bottom:3px double #000"><tr><td width="95" style="text-align:left"><img src="data:image/png;base64,' + LOGO_B64 + '" width="84" height="79" alt=""></td><td style="text-align:center;font-family:Arial,sans-serif;color:#000;line-height:1.25;padding-bottom:6px"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:11pt">Jalan Veteran Nomor 11 Telepon (0283) 672545 Brebes 52211<br>Pos-el: bapenda.brebeskab@gmail.go.id</span></td><td width="95"></td></tr></table>' +
+  var h = '<table width="100%" style="width:100%;border-collapse:collapse;border-bottom:3px double #000"><tr><td width="95" style="text-align:left"><img src="data:image/png;base64,' + LOGO_B64 + '" width="84" height="79" alt=""></td><td style="text-align:center;font-family:Arial,sans-serif;color:#000;line-height:1.25;padding-bottom:6px"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:11pt">Jalan Veteran Nomor 11 Telepon (0283) 672545 Brebes 52211<br>Pos-el: bapenda.brebeskab@gmail.com</span></td><td width="95"></td></tr></table>' +
     '<p style="' + F + 'text-align:center;line-height:2;margin:36px 0 18px"><b>RENCANA KINERJA TAHUNAN<br>BADAN PENDAPATAN DAERAH KABUPATEN BREBES</b></p><p style="' + F + 'margin:0 0 6px"><b>Tahun : ' + y + '</b></p>' +
     '<table style="' + F + 'width:100%;border-collapse:collapse"><colgroup><col style="width:7%"><col style="width:34%"><col style="width:36%"><col style="width:23%"></colgroup><tr>' +
     ['No', 'SASARAN STRATEGIS', 'INDIKATOR KINERJA (SATUAN)', 'TARGET'].map(function (t) { return '<th style="' + B + 'height:48px;vertical-align:middle;text-align:center">' + t + '</th>'; }).join('') + '</tr><tr>' + ['(1)', '(2)', '(3)', '(4)'].map(function (t) { return td(t, '', 'text-align:center;'); }).join('') + '</tr>';
@@ -2608,7 +2608,7 @@ function rktWord() {
   var A = { c: 1, font: 'Arial' };
   var kop = T([1300, 7205, 1300], [new d.TableRow({ children: [
     C([new d.Paragraph({ children: [new d.ImageRun({ data: Uint8Array.from(atob(LOGO_B64), function (c) { return c.charCodeAt(0); }), transformation: { width: 84, height: 79 } })] })], 1300, { nb: 1 }),
-    C([P('PEMERINTAH KABUPATEN BREBES', { c: 1, font: 'Arial', sz: 28 }), P('BADAN PENDAPATAN DAERAH', { c: 1, font: 'Arial', sz: 36, b: 1 }), P('Jalan Veteran Nomor 11 Telepon (0283) 672545 Brebes 52211', A), P('Pos-el: bapenda.brebeskab@gmail.go.id', A)], 7205, { nb: 1 }), C([P('')], 1300, { nb: 1 })] })]);
+    C([P('PEMERINTAH KABUPATEN BREBES', { c: 1, font: 'Arial', sz: 28 }), P('BADAN PENDAPATAN DAERAH', { c: 1, font: 'Arial', sz: 36, b: 1 }), P('Jalan Veteran Nomor 11 Telepon (0283) 672545 Brebes 52211', A), P('Pos-el: bapenda.brebeskab@gmail.com', A)], 7205, { nb: 1 }), C([P('')], 1300, { nb: 1 })] })]);
   var rows = [new d.TableRow({ tableHeader: true, height: { value: 1080, rule: 'atLeast' }, children: ['No', 'SASARAN STRATEGIS', 'INDIKATOR KINERJA (SATUAN)', 'TARGET'].map(function (t, i) { return C([P(t, { c: 1, b: 1 })], W[i], { mid: 1 }); }) }),
     new d.TableRow({ tableHeader: true, children: ['(1)', '(2)', '(3)', '(4)'].map(function (t, i) { return C([P(t, { c: 1 })], W[i]); }) })];
   rktGrup(f.rows).forEach(function (g, n) { g.L.forEach(function (x, i) { var c = i ? [] : [C([P(n + 1, { c: 1 })], W[0], { rs: g.L.length }), C([P(g.s)], W[1], { rs: g.L.length })]; rows.push(new d.TableRow({ cantSplit: true, children: c.concat([C([P(x.i)], W[2]), C([P(x.t, { c: 1 })], W[3])]) })); }); });
@@ -3302,7 +3302,7 @@ function dpaAll(open) {
 }
 function vDpaTabs(n) {
   var cz = cekData(TH), nb = cz ? cz.beda.length : 0;
-  return !CE() ? '' : '<div class="card" style="padding:10px 14px"><div class="chips"><button class="chip' + (DX.tab === 'list' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'list\')">📋 Daftar Sub Kegiatan</button><button class="chip' + (DX.tab === 'rekap' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'rekap\')">🧾 Rekap Rinci per Rekening</button><button class="chip' + (DX.tab === 'cek' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'cek\')">⚖️ Cek Kesesuaian' + (nb ? ' <span class="tag nn">' + nb + ' beda</span>' : '') + '</button></div></div>' + (nb && DX.tab !== 'cek' ? cekNote() : '');
+  return !ME ? '' : '<div class="card" style="padding:10px 14px"><div class="chips"><button class="chip' + (DX.tab === 'list' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'list\')">📋 Daftar Sub Kegiatan</button><button class="chip' + (DX.tab === 'rekap' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'rekap\')">🧾 Rekap Rinci per Rekening</button><button class="chip' + (DX.tab === 'cek' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'cek\')">⚖️ Cek Kesesuaian' + (nb ? ' <span class="tag nn">' + nb + ' beda</span>' : '') + '</button></div></div>' + (nb && DX.tab !== 'cek' ? cekNote() : '');
 }
 function vDpaRekap() {
   var y = TH, vs = dpaVers(y), uf = DX.unit, T = dpaTree(y, DSEL.y === y ? DSEL.v : '', uf), d = T.d, nrek = 0, bad = 0, h;
@@ -3332,7 +3332,7 @@ var vDpaOld = vDpa;
 vDpa = function () {
   var d = dpaSrc(TH, DSEL.y === TH ? DSEL.v : '');
   if (!d) return vDpaOld();
-  if (!CE()) DX.tab = 'list';
+  if (!ME) DX.tab = 'list';
   return vDpaTabs() + (DX.tab === 'rekap' ? vDpaRekap() : DX.tab === 'cek' ? vDpaCek() : vDpaOld());
 };
 
@@ -3825,7 +3825,7 @@ function doLogin() {
 function logout() { ME = null; ADMIN = false; PIN = ''; closeM(); draw(); toast('Anda telah keluar'); }
 function akunMenu() {
   var uname = isU() ? UM[ME.unit].short : 'Admin / Sekretariat';
-  $('box').innerHTML = '<h2 style="margin:0 0 4px;color:var(--navy)">' + esc(ME.nama) + '</h2><div class="mu">Akun: <b>' + esc(ME.username) + '</b> · ' + (ME.peran === 'admin' ? 'Admin (akses penuh)' : 'Akun bidang: dapat mengisi Capaian Kinerja, Capaian Anggaran, Aksi Akuntabilitas, dan TL LHE milik ' + esc(uname)) + '</div>' +
+  $('box').innerHTML = '<h2 style="margin:0 0 4px;color:var(--navy)">' + esc(ME.nama) + '</h2><div class="mu">Akun: <b>' + esc(ME.username) + '</b> · ' + (ME.peran === 'admin' ? 'Admin (akses penuh)' : ME.peran === 'bapenda' ? 'Internal Bapenda: melihat seluruh isian' : 'Akun bidang: dapat mengisi Capaian Kinerja, analisa anggaran, Aksi Akuntabilitas, dan TL LHE milik ' + esc(uname)) + '</div>' +
     '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="gantiBox(false)">🔑 Ganti password</button>' + (ADMIN ? '<button class="btn g" onclick="akunKelola()">👥 Kelola akun</button>' : '') + '<button class="btn d" onclick="logout()">Keluar</button><button class="btn g" onclick="closeM()">Tutup</button></div>';
   $('modal').className = 'on';
 }
@@ -3853,7 +3853,7 @@ function akunTabel() {
   var UN = { S: 'Sekretariat', P: 'Bidang Perencanaan', L: 'Bidang Pelayanan', G: 'Bidang Penagihan' };
   var h = '<h2 style="margin:0 0 4px;color:var(--navy)">Kelola akun</h2><div class="mu">Password tidak dapat dilihat, hanya dapat diganti atau dikembalikan ke password standar (12345).</div><div class="tw" style="margin-top:8px"><table><tr><th>Akun</th><th>Nama</th><th>Hak akses</th><th>Status</th><th></th></tr>';
   AKL.forEach(function (a) {
-    h += '<tr><td><b>' + esc(a.username) + '</b></td><td>' + esc(a.nama) + '</td><td>' + (a.peran === 'admin' ? 'Admin (semua)' : 'Unit: ' + esc(UN[a.unit] || a.unit)) + '</td><td>' + (String(a.aktif).toLowerCase() === 'tidak' ? '<span class="tag nn">Nonaktif</span>' : '<span class="tag sb">Aktif</span>') + '</td><td style="white-space:nowrap"><button class="btn g s" onclick="akunForm(\'' + a.id + '\')">Ubah</button> <button class="btn g s" onclick="akunReset(\'' + a.id + '\')">Reset 12345</button></td></tr>';
+    h += '<tr><td><b>' + esc(a.username) + '</b></td><td>' + esc(a.nama) + '</td><td>' + (a.peran === 'admin' ? 'Admin (semua)' : a.peran === 'bapenda' ? 'Internal Bapenda (lihat saja)' : 'Unit: ' + esc(UN[a.unit] || a.unit)) + '</td><td>' + (String(a.aktif).toLowerCase() === 'tidak' ? '<span class="tag nn">Nonaktif</span>' : '<span class="tag sb">Aktif</span>') + '</td><td style="white-space:nowrap"><button class="btn g s" onclick="akunForm(\'' + a.id + '\')">Ubah</button> <button class="btn g s" onclick="akunReset(\'' + a.id + '\')">Reset 12345</button></td></tr>';
   });
   h += '</table></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="akunForm(\'\')">+ Tambah akun</button><button class="btn g" onclick="akunMenu()">← Kembali</button></div>';
   $('box').style.maxWidth = '760px'; $('box').innerHTML = h; $('modal').className = 'on';
@@ -3863,7 +3863,7 @@ function akunForm(id) {
   $('box').style.maxWidth = '520px';
   $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">' + (id ? 'Ubah akun' : 'Tambah akun') + '</h2>' +
     '<label>Nama akun (untuk login)</label><input id="ak_u" value="' + esc(a.username || '') + '" placeholder="huruf kecil, angka, titik, minus"><label>Nama tampilan</label><input id="ak_n" value="' + esc(a.nama || '') + '">' +
-    '<label>Hak akses</label><select id="ak_p" onchange="$(\'ak_uw\').style.display=this.value===\'unit\'?\'block\':\'none\'"><option value="unit"' + (a.peran === 'unit' ? ' selected' : '') + '>Akun bidang (hanya data unitnya)</option><option value="admin"' + (a.peran === 'admin' ? ' selected' : '') + '>Admin (semua)</option></select>' +
+    '<label>Hak akses</label><select id="ak_p" onchange="$(\'ak_uw\').style.display=this.value===\'unit\'?\'block\':\'none\'"><option value="unit"' + (a.peran === 'unit' ? ' selected' : '') + '>Akun bidang (hanya data unitnya)</option><option value="admin"' + (a.peran === 'admin' ? ' selected' : '') + '>Admin (semua)</option><option value="bapenda"' + (a.peran === 'bapenda' ? ' selected' : '') + '>Internal Bapenda (lihat saja)</option></select>' +
     '<div id="ak_uw" style="display:' + (a.peran === 'unit' ? 'block' : 'none') + '"><label>Unit</label><select id="ak_t"><option value="P"' + (a.unit === 'P' ? ' selected' : '') + '>Bidang Perencanaan</option><option value="L"' + (a.unit === 'L' ? ' selected' : '') + '>Bidang Pelayanan</option><option value="G"' + (a.unit === 'G' ? ' selected' : '') + '>Bidang Penagihan</option></select></div>' +
     '<label>Status</label><select id="ak_a"><option value="ya"' + (String(a.aktif).toLowerCase() !== 'tidak' ? ' selected' : '') + '>Aktif</option><option value="tidak"' + (String(a.aktif).toLowerCase() === 'tidak' ? ' selected' : '') + '>Nonaktif (tidak bisa login)</option></select>' +
     '<label>' + (id ? 'Password baru (kosongkan bila tidak diganti)' : 'Password awal (kosong = 12345)') + '</label><input id="ak_s" type="text" autocomplete="off">' +
@@ -4289,12 +4289,12 @@ function czDasar() {
 function vCascBody() {
   var y = czYear();
   var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + '<button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
-    '<div class="chips" style="margin:8px 0">' + (CE() ? [0, 5, 1, 2, 3, 4] : [0, 5, 1, 2, 4]).map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
+    '<div class="chips" style="margin:8px 0">' + (ME ? [0, 5, 1, 2, 3, 4] : [0, 5, 1, 2, 4]).map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
   if (CZ === 0 || CZ === 1 || CZ === 5) h += '<div class="chips" style="margin:0 0 8px"><span class="mu" style="align-self:center">Tahun:</span>' + [2025, 2026, 2027, 2028, 2029, 2030].map(function (q) { return '<button class="chip' + (q === y ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZY=' + q + ';draw()">' + q + '</button>'; }).join('') + '</div>';
   if (CZ === 0) h += '<div class="pctl"><button class="btn s" onclick="cascPdf()">⬇ Unduh PDF</button><button class="btn g s" onclick="czBuka(true)">Buka semua</button><button class="btn g s" onclick="czBuka(false)">Tutup semua</button></div>' + czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
   else if (CZ === 1) h += czMatriks(y);
   else if (CZ === 2) h += czRenstra();
-  else if (CZ === 3) h += CE() ? czCek(y) : '<p class="mu">Silakan login untuk melihat Cek Kelengkapan.</p>';
+  else if (CZ === 3) h += ME ? czCek(y) : '<p class="mu">Silakan login untuk melihat Cek Kelengkapan.</p>';
   else if (CZ === 5) h += czPohon(y);
   else h += czDasar();
   return h + '</div>';
@@ -4441,7 +4441,7 @@ loginBox = function () {
   f.onsubmit = function (e) { e.preventDefault(); doLogin(); };
   while (b.firstChild) f.appendChild(b.firstChild);
   b.appendChild(f);
-  var inp = document.createElement('input'); inp.id = 'lg_u'; inp.type = 'text'; inp.value = simpan('bs_akun') || ''; inp.placeholder = 'admin / perencanaan / pelayanan / penagihan'; inp.setAttribute('autocapitalize', 'none'); $('lg_u').replaceWith(inp);
+  var inp = document.createElement('input'); inp.id = 'lg_u'; inp.type = 'text'; inp.value = simpan('bs_akun') || ''; inp.placeholder = 'admin / bapenda / perencanaan / pelayanan / penagihan'; inp.setAttribute('autocapitalize', 'none'); $('lg_u').replaceWith(inp);
   var ket = b.querySelector('.mu'); if (ket) ket.textContent = 'Ketik nama akun, lalu masukkan password.';
   $('lg_u').name = 'username'; $('lg_u').autocomplete = 'username'; $('lg_p').name = 'password'; $('lg_p').onkeydown = null;
   var btn = f.querySelectorAll('button'); btn[0].type = 'submit'; btn[1].type = 'button';
@@ -4611,6 +4611,42 @@ window.addEventListener('load', function () {
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
 loadAll();
+
+/* ===== v19: hak akses publik / internal Bapenda ===== */
+(function () {
+  var siapa = '', gen = 0, callDasar = call, drawDasar = draw;
+  call = function (fn, args, ok, fail) {
+    if (fn !== 'apiList') return callDasar(fn, args, ok, fail);
+    var g = gen;
+    callDasar(fn, [args[0], PIN], function (v) { if (g === gen) ok(v); }, function (e) { if (g === gen && fail) fail(e); });
+  };
+  function kunci(judul) { return '<div class="card" style="text-align:center"><h2>🔒 ' + judul + '</h2><p>Tidak bisa diakses publik. Silakan login dengan akun internal Bapenda.</p></div>'; }
+  function buang(q) { document.querySelectorAll(q).forEach(function (el) { el.remove(); }); }
+  draw = function () {
+    var kini = ME ? ME.username : '';
+    if (kini !== siapa) { siapa = kini; gen++; RKT_MUAT = false; loadAll(); }
+    if (!ADMIN && VIEW.t === 'pejabat') VIEW = { t: 'plan' };
+    drawDasar();
+    var m = $('main');
+    if (!ME) {
+      if (VIEW.t === 'dok' && VIEW.val === 'Manajemen Risiko') m.innerHTML = '<div class="wrap"><button class="btn g" onclick="go(\'plan\')">← Kembali</button>' + kunci('Manajemen Risiko') + '</div>';
+      if (VIEW.t === 'aksiu') m.innerHTML = '<div class="wrap"><button class="btn g" onclick="go(\'aksi\')">← Kembali</button>' + kunci('Aksi Akuntabilitas: ' + esc(VIEW.val)) + '</div>';
+      if (VIEW.t === 'aksi') { buang('[onclick^="aksiExcel"]'); m.insertAdjacentHTML('beforeend', '<div class="wrap">' + kunci('Isi Aksi Akuntabilitas') + '</div>'); }
+      buang('[onclick^="dpaExcel"],[onclick^="rekUnduh"],[onclick^="lampUnduh"],[onclick^="anggExcel"],[onclick^="angExcel"]');
+      if (LT === 'ang') buang('[onclick^="lapExcel"]');
+    }
+    if (!CE()) m.querySelectorAll('div.mu, p.mu, div.anw').forEach(function (el) {
+      if (!el.querySelector('button,input,select,table') && /klik|unggah|isi realisasi|gunakan|pilih (pejabat|target|kotak)|terisi otomatis|dipakai otomatis|siap dicetak|saat mencetak|dapat diubah/i.test(el.textContent)) el.style.display = 'none';
+    });
+  };
+  /* penjagaan bila fungsi unduh terpanggil tanpa tombol */
+  ['dpaExcel', 'rekUnduh', 'lampUnduh', 'anggExcel'].forEach(function (n) {
+    var f = window[n]; if (f) window[n] = function () { if (ME) return f.apply(this, arguments); toast('Unduhan ini hanya untuk internal Bapenda', 1); };
+  });
+  var rek = rekBlock; rekBlock = function (y) { return ME ? rek(y) : ''; };
+  var lap = lapExcel; lapExcel = function () { if (ME) return lap(); if (LT === 'ang') toast('Unduhan Excel hanya untuk internal Bapenda', 1); else capExcel(TH); };
+  var ganti = gantiBox; gantiBox = function (a) { if (ME && ME.peran === 'bapenda') { closeM(); toast('Password akun Bapenda diganti oleh admin', 1); return; } ganti(a); };
+})();
 </script>
 </body>
 </html>
